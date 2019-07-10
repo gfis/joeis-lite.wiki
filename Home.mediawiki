@@ -1,4 +1,4 @@
-'''joeis-lite''' is a lightweight fork of Sean Irvine's [https://github.com/archmageirvine/joeis joeis] project, which aims to implement all [https://oeis.org OEIS] sequences in Java. 
+'''joeis-lite''' is a lightweight fork of Sean A. Irvine's [https://github.com/archmageirvine/joeis joeis] project, which aims to implement all [https://oeis.org OEIS] sequences in Java. 
 The difference to joeis is that the joeis-lite repository contains only a subset of the general superclasses in <code>src/irvine/oeis</code>, no implementations of individual A-numbered sequences. The latter are generated on-the-fly for various subsets of similiar sequences. This generation process is the main purpose of joeis-lite.
 
 Please write to [mailto:dr.georg.fischer@gmail.com] if you desire write access in [https://github.com/gfis/joeis-lite joeis-lite].
