@@ -1,10 +1,34 @@
-'''joeis-lite''' is a lightweight fork of Sean Irvine's '''[https://github.com/archmageirvine/joeis joeis]''' project, which aims to implement all [https://oeis.org OEIS] sequences in Java. 
-The difference to joeis is that the joeis-lite repository contains only a subset of the utility and general classes in the package <code>irvine.oeis</code>, and no implementations of classes in the packages <code>irvine.oeis.a???</code>. The latter A-numbered classes are generated on-the-fly for various subsets of similiar sequences. This generation process is the main purpose of joeis-lite.
+'''joeis-lite''' is a lightweight fork of Sean A. Irvine's
+'''[https://github.com/archmageirvine/joeis joeis]''' project, which aims to
+implement all [https://oeis.org OEIS] sequences in Java. 
+The difference to ''joeis'' is that 
+The ''joeis-lite'' repository has the same structure as ''joeis'', but it is
+only the frame for a set of new classes to be tested for the inclusion 
+into ''joeis''.
 
+Such new classes can be hand-written Java programs for A-numbered OEIS sequences,
+but usually such Java programs are generated on-the-fly from lists of parameters
+that are merged with Java pattern files. 
+The extraction of the parameters from the OEIS and the generation process 
+are the main purposes of joeis-lite.
+
+* [[Prerequisites and installation]]
+* [[General workflow]]
+* [[Database tables]]
+* [[Pattern files for Java programs]]
+* [[Pattern files for Maple procedures]]
+
+<!--
 The following classes were originally written by Georg Fischer:
-* <code>irvine.test.BatchTest</code> - takes a list of A-numbers and tests the corresponding sequences against the b-files
+* <code>irvine.test.BatchTest</code> - takes a list of A-numbers and tests the
+corresponding sequences against the b-files
 * <code>irvine.test.SequenceTest</code> - runs a single A-number
-* <code>irvine.oeis.ContinuedFractionOfSqrtSequence</code> - various sequences around the periodic continued fractions for sqrt(n): convergents, period lengths, their center elements etc.
-* <code>irvine.oeis.RunsBaseSequence</code> - sequences for properties of run lengths of digits of n in some base
+* <code>irvine.oeis.ContinuedFractionOfSqrtSequence</code> - various sequences
+around the periodic continued fractions for sqrt(n): convergents, period
+lengths, their center elements etc.
+* <code>irvine.oeis.RunsBaseSequence</code> - sequences for properties of run
+lengths of digits of n in some base
+-->
 
-Please write to [mailto:dr.georg.fischer@gmail.com] if you desire write access in [https://github.com/gfis/joeis-lite joeis-lite].
+Please write to [mailto:dr.georg.fischer@gmail.com] if you desire write access
+in [https://github.com/gfis/joeis-lite joeis-lite].
