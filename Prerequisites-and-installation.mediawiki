@@ -1,0 +1,36 @@
+''joeis-lite'' uses a set of Linux/Unix tools, but it can equally be used under Microsoft Windows 7 or higher if the Linux tools are installed there.
+==Windows prerequisites==
+The easiest path to the necessary Linux tools under Windows is the '''Cygwin''' package:
+* [https://cygwin.com/install.html Cygwin installation
+As an installation test, you could run:
+ find . -iname "*" | xargs -l perl -e 'print shift(@ARGV) . "\n";'
+
+The '''Mariadb''' database is provided by the '''XAMPP''' package:
+* [https://www.apachefriends.org/ XAMPP] at apachefriends.org
+After the download and installation you currently have: PHP 7.3.29 , 7.4.21, Apache 2.4.48, MariaDB 10.4.20, Perl 5.32.1. In your system path environment variable you can include either the Perl here or that from cygwin. There is also an optional Tomcat web container for Java programs. 
+
+The '''Java''' development system can be installed from [https://openjdk.java.net/ OpenJDK.java.net] or from [https://www.oracle.com/java/ Oracle].
+The actual version which was installed can be seen with:
+ java -version
+ javac -version
+==Linux prerequisites==
+In addition to a normal Linux installation - I use Ubuntu - the following packages should be installed with <code>sudo apt-get install packagename</code>:
+ openjdk-11-jdk-headl,  openjdk-11-jre-headl
+ mariadb-common, mariadb-client, mariadb-server
+==Linux utilities==
+The following programs are used (in decreasing order of importance):
+ make, perl
+ cat, cut, grep, head, ls, sort, uniq, tail, xargs
+ gawk
+==Packages for both operating systems==
+Once the Java runtime is working the following packages should be installed:
+* '''[https://ant.apache.org Apache Ant]''', the preferred build tool for Java
+
+''joeis-lite'' is of little use without a working '''jOEIS''' installation. We assume that you cloned ''joeis-lite'' in some directory structure:
+ ./work/gits/joeis-lite
+Then you should clone into trees parallel to 'joeis-lite'':
+ cd ./work/gits
+ git clone https://github.com/archmageirvine/joeis   # Caution, some 120k files
+ git clone https://github.com/gfis/dbat # database administration tool
+
+Setup and the initial creation of a database is described in the [https://github.com/gfis/dbat/wiki Dbat wiki] under [https://github.com/gfis/dbat/wiki/Getting-Started Getting started].
