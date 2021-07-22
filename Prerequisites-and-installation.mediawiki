@@ -33,5 +33,7 @@ Then you should clone into trees parallel to 'joeis-lite'':
  git clone https://github.com/archmageirvine/joeis   # Caution, some 120k files
  git clone https://github.com/gfis/dbat # database administration tool
  git clone https://github.com/gfis/OEIS-mat # OEIS data extraction and SQL tables
+''Dbat'' and ''OEIS-mat'' are not needed for simple compile and test tasks. 
+They are intensively used, however, for the parameter lists in the program generation process.
 
-Setup and the initial creation of a database is described in the [https://github.com/gfis/dbat/wiki Dbat wiki] under [https://github.com/gfis/dbat/wiki/Getting-Started Getting started].
+The setup and the initial creation of a SQL database is described in the [https://github.com/gfis/dbat/wiki Dbat wiki] under [https://github.com/gfis/dbat/wiki/Getting-Started Getting started].

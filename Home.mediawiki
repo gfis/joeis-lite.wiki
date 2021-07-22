@@ -1,14 +1,13 @@
 '''joeis-lite''' is a lightweight fork of Sean A. Irvine's
 '''[https://github.com/archmageirvine/joeis joeis]''' project, which aims to
 implement all [https://oeis.org OEIS] sequences in Java. 
-The difference to ''joeis'' is that 
-The ''joeis-lite'' repository has the same structure as ''joeis'', but it is
+The difference to ''joeis'' is that the ''joeis-lite'' repository is
 only the frame for a set of new classes to be tested for the inclusion 
 into ''joeis''.
 
-Such new classes can be hand-written Java programs for A-numbered OEIS sequences,
-but usually such Java programs are generated on-the-fly from lists of parameters
-that are merged with Java pattern files. 
+Such new classes can be hand-written Java programs for A-numbered [[https://oeis.org OEIS]] sequences,
+but usually the Java programs are generated on-the-fly from lists of parameters
+that are merged with so-called Java pattern files. 
 The extraction of the parameters from the OEIS and the generation process 
 are the main purposes of joeis-lite.
 
