@@ -32,5 +32,6 @@ Then you should clone into trees parallel to 'joeis-lite'':
  cd ./work/gits
  git clone https://github.com/archmageirvine/joeis   # Caution, some 120k files
  git clone https://github.com/gfis/dbat # database administration tool
+ git clone https://github.com/gfis/OEIS-mat # OEIS data extraction and SQL tables
 
 Setup and the initial creation of a database is described in the [https://github.com/gfis/dbat/wiki Dbat wiki] under [https://github.com/gfis/dbat/wiki/Getting-Started Getting started].
