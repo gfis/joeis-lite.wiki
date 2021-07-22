@@ -20,20 +20,30 @@ In addition to a normal Linux installation - I use Ubuntu - the following packag
 ==Linux utilities==
 The following programs are used (in decreasing order of importance):
  make, perl
- cat, cut, grep, head, ls, sort, uniq, tail, xargs
+ cat, cut, find, grep, head, ls, sort, tee, uniq, tail, wc, xargs
+ wget
  gawk
+Perl is almost everywhere instead of shell programming. 
 ==Packages for both operating systems==
 Once the Java runtime is working the following packages should be installed:
 * '''[https://ant.apache.org Apache Ant]''', the preferred build tool for Java
+Now you may clone ''joeis-lite'' from github.com with (for example)
+ mkdir ./gits
+ cd    ./gits
+ git clone https://github.com/gfis/joeis-lite
 
-''joeis-lite'' is of little use without a working '''jOEIS''' installation. We assume that you cloned ''joeis-lite'' in some directory structure:
- ./work/gits/joeis-lite
-Then you should clone into trees parallel to 'joeis-lite'':
- cd ./work/gits
+''joeis-lite'' is of little use without a working '''jOEIS''' installation, therefore you should clone into parallel directory trees:
  git clone https://github.com/archmageirvine/joeis   # Caution, some 120k files
  git clone https://github.com/gfis/dbat # database administration tool
  git clone https://github.com/gfis/OEIS-mat # OEIS data extraction and SQL tables
 ''Dbat'' and ''OEIS-mat'' are not needed for simple compile and test tasks. 
 They are intensively used, however, for the parameter lists in the program generation process.
 
-The setup and the initial creation of a SQL database is described in the [https://github.com/gfis/dbat/wiki Dbat wiki] under [https://github.com/gfis/dbat/wiki/Getting-Started Getting started].
+The setup and the initial creation of an SQL database is described in the [https://github.com/gfis/dbat/wiki Dbat wiki] under [https://github.com/gfis/dbat/wiki/Getting-Started Getting started].
+==Getting started==
+The whole directory structure of ''joeis-lite'' is compatible with that of ''joeis''. The working directory for the generator is <code>internal/fischer</code>.
+As a start, you can run:
+ cd internal/fischer
+ make purge dist # compile an (almost empty) joeis-lite.jar
+ make seqt A=A000045 # list 16 terms of the Fibonacci sequence
+ make seqtest A=A000040 # print 1000 prime numbers in b-file format
