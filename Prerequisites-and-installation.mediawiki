@@ -47,3 +47,6 @@ As a start, you can run:
  make purge dist # compile an (almost empty) joeis-lite.jar
  make seqt A=A000045 # list 16 terms of the Fibonacci sequence
  make seqtest A=A000040 # print 1000 prime numbers in b-file format
+
+Then you can copy some existing jOEIS Java source files into <code>internal/fischer/manual</code>, modify them, recompile and run a test batch job  with:
+ make CC=man man dist test
