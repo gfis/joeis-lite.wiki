@@ -1,7 +1,7 @@
 ''joeis-lite'' uses a set of Linux/Unix tools, but it can equally be used under Microsoft Windows 7 or higher if the Linux tools are installed there.
 ==Windows prerequisites==
 The easiest path to the necessary Linux tools under Windows is the '''Cygwin''' package:
-* [https://cygwin.com/install.html Cygwin installation
+* [https://cygwin.com/install.html Cygwin installation]
 As an installation test, you could run:
  find . -iname "*" | xargs -l perl -e 'print shift(@ARGV) . "\n";'
 
@@ -45,7 +45,6 @@ You build a fresh ''joeis.jar'' (the main "executable" object in Java applicatio
 A list of the Fibonacci sequence is printed with:
  java -cp build.tmp/joeis.jar irvine.oeis.SequenceFactory A000045  | less
  
-
 In a similar way you build <code>joeis-lite</code> with:
  cd ../joeis-lite
  ant dist 
@@ -81,4 +80,4 @@ and you get a b-file with a specified number of terms by
  make seqtest A=A061287 NT=1000
 Finally, you may pack your new program(s) with
  make CC=man pack1
-and send the resulting archive <code>./gits/joeis-lite/man.<date>.tgz</code> to the project owner.
+and send the resulting archive <code>./gits/joeis-lite/man.date.tgz</code> to the project owner.
