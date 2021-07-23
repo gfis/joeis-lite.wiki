@@ -43,8 +43,7 @@ You build a fresh ''joeis.jar'' (the main "executable" object in Java applicatio
  ant clean 
  ant jar
 A list of the Fibonacci sequence is printed with:
- java -cp build.tmp/joeis.jar irvine.oeis.SequenceFactory A000045  | less
- 
+ java -cp build.tmp/joeis.jar irvine.oeis.SequenceFactory A000045 
 In a similar way you build <code>joeis-lite</code> with:
  cd ../joeis-lite
  ant dist 
