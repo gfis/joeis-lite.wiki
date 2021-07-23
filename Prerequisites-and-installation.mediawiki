@@ -1,0 +1,84 @@
+''joeis-lite'' uses a set of Linux/Unix tools, but it can equally be used under Microsoft Windows 7 or higher if the Linux tools are installed there.
+==Windows prerequisites==
+The easiest path to the necessary Linux tools under Windows is the '''Cygwin''' package:
+* [https://cygwin.com/install.html Cygwin installation
+As an installation test, you could run:
+ find . -iname "*" | xargs -l perl -e 'print shift(@ARGV) . "\n";'
+
+The '''Mariadb''' database is provided by the '''XAMPP''' package:
+* [https://www.apachefriends.org/ XAMPP] at apachefriends.org
+After the download and installation you currently have: PHP 7.3.29 , 7.4.21, Apache 2.4.48, MariaDB 10.4.20, Perl 5.32.1. In your system path environment variable you can include either the Perl here or that from cygwin. There is also an optional Tomcat web container for Java programs. 
+
+The '''Java''' development system can be installed from [https://openjdk.java.net/ OpenJDK.java.net] or from [https://www.oracle.com/java/ Oracle].
+The actual version which was installed can be seen with:
+ java -version
+ javac -version
+==Linux prerequisites==
+In addition to a normal Linux installation - I use Ubuntu - the following packages should be installed with <code>sudo apt-get install packagename</code>:
+ openjdk-11-jdk-headl,  openjdk-11-jre-headl
+ mariadb-common, mariadb-client, mariadb-server
+==Linux utilities==
+The following programs are used (in decreasing order of importance):
+ make, perl
+ cat, cut, find, grep, head, ls, sed, sort, tee, uniq, tail, wc, xargs
+ wget
+ gawk
+Perl is used almost everywhere instead of shell programming. 
+==Operating-system independant packages==
+Once the Java runtime is working, a set of additional packages should be installed.
+===jOEIS and joeis-lite===
+You should use a directory structure were all projects are cloned from github.com into paralle subtrees, for example:
+ mkdir ./gits
+ cd    ./gits
+ git clone https://github.com/archmageirvine/joeis
+ git clone https://github.com/gfis/joeis-lite
+
+===Compilation with Apache Ant===
+* '''[https://ant.apache.org Apache Ant]''' is the preferred build tool for Java. Ant takes instructions for 
+compile, test and various other tasks from a central XML file <code>build.xml</code> which is provided in the root directory
+of each subproject.
+
+You build a fresh ''joeis.jar'' (the main "executable" object in Java applications) with the commands
+ cd    ./gits/joeis
+ ant clean 
+ ant jar
+A list of the Fibonacci sequence is printed with:
+ java -cp build.tmp/joeis.jar irvine.oeis.SequenceFactory A000045  | less
+ 
+
+In a similar way you build <code>joeis-lite</code> with:
+ cd ../joeis-lite
+ ant dist 
+For a first test you may use:
+ cd internal/fischer
+ make seqt A=A000040
+The result is a list of the first 16 prime numbers.
+
+===Additional packages=== 
+The parameter-controlled program generation process needs some more packages. You clone them also into parallel directory trees:
+ git clone https://github.com/gfis/dbat
+ git clone https://github.com/gfis/OEIS-mat
+ git clone https://github.com/gfis/ramath 
+In the workbench project ''OEIS-mat'' various properties of OEIS sequences are extracted and collected in SQL tables.
+The database administration tool ''Dbat'' is a command-line interface to the SQL tables, and it is used intensively in makefiles.
+''ramath'' does parsing of arithmetic expressions, polynomials and recurrence equations.
+All three projects are not necessary at the beginning, when only indvidual sequences are programmed and tested.
+
+The setup and the initial creation of an SQL database is described in the [https://github.com/gfis/dbat/wiki Dbat wiki] under [https://github.com/gfis/dbat/wiki/Getting-Started Getting started].
+==Getting started==
+The whole directory structure of ''joeis-lite'' is compatible with that of ''joeis''. 
+The working directory is <code>./gits/joeis-lite/internal/fischer</code>, 
+where all tasks are available as targets of a big <code>makefile</code>.
+
+You may start by copying some existing Java source file from jOEIS:
+ cd ./gits/joeis-lite/internal/fischer
+ cp -v ../../../joeis/src/irvine/oeis/a000/A000045.java manual/A061287.java 
+After an appropriate modification you compile that new program with:
+ make CC=man man dist
+For a list of the first 16 terms you may use:
+ make seqt A=A061287
+and you get a b-file with a specified number of terms by
+ make seqtest A=A061287 NT=1000
+Finally, you may pack your new program(s) with
+ make CC=man pack1
+and send the resulting archive <code>./gits/joeis-lite/man.<date>.tgz</code> to the project owner.
