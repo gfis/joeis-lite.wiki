@@ -1,34 +1,124 @@
-'''joeis-lite''' is a lightweight fork of Sean A. Irvine's
-'''[https://github.com/archmageirvine/joeis joeis]''' project, which aims to
-implement all [https://oeis.org OEIS] sequences in Java. 
-The difference to ''joeis'' is that the ''joeis-lite'' repository is
-only the frame for a set of new classes to be tested for the inclusion 
-into ''joeis''.
+We start with an extraction of relevant sequence descriptions grepped from
+<code>jcat25.txt</code>.
 
-Such new classes can be hand-written Java programs for A-numbered [[https://oeis.org OEIS]] sequences,
-but usually the Java programs are generated on-the-fly from lists of parameters
-that are merged with so-called Java pattern files. 
-The extraction of the parameters from the OEIS and the generation process 
-are the main purposes of joeis-lite.
+There is a number of shell scripts in <code>OEIS-mat/scripts</code> that can be
+used for the transformation of the sequences' descriptions.
 
-* [[Prerequisites and installation]]
-* [[General workflow]]
-* [[Extraction and transformation scripts]]
-* [[Database tables]]
-* [[Pattern files for Java programs]]
-* [[Pattern files for Maple procedures]]
+The Unix shell scripts mostly rely on Perl programs. There is a makefile that 
+* generates corresponding *.cmd files for Windows,
+* adds all new scripts to the git repository,
 
+An extraction is usually started with a commmand like                             
+ grep -P "^%[NF]" jcat25.txt | grep -P "some individual pattern" | cut -b4- | tee x.tmp
+This deletes leading the record type.
+
+The scripts are listed here in the order of their usual usage (cf. <code>OEIS-mat/robot/mnakefile</code>)
+
+===endirect: classify A-numbers ===
+This script can be used to filter any file. 
+It replaces the letter "A" in any A-number with:
+ A - not yet implemented in jOEIS
+ B - is implemented as Finite/Brief/NoncomputableSequence
+ D - implements DirectSequence (directly)
+ E - implements DirectSequence, but derived from LambdaSequence etc.
+ F - implemented using a method in math.function.Functions.java
+ J - implemented in jOEIS, not direct access
+ K - implemented using a known function
+ M - implemented using MemorySequence (also implements a(n) methods)
+ S - triangle
+ T - triangle implementing DirectArray
+ U - array    implementing DirectArray
+ X - constant with decimal or other base expansion
+The corresponding codes are stored in <code>joeis-lite/internal/fischer/reflect/vector.txt</code>
+by targets in <code>reflect/makefile</code>.
+
+===cutauth: Remove trailing author signature===
+The script tries to catch the trailing dot and the author's signatures,
+but it may fail with non-standard signatures.
+ A000619 a(n) = A000617(n) - A000617(n-1). - Alastair D. King, Oct 26, 2023.
+ A000637 a(n) = A000638(n) - A000638(n-1). - _Christian G. Bower_, Feb 23 2006
+ ->
+ A000619 a(n) = A000617(n) - A000617(n-1)
+ A000637 a(n) = A000638(n) - A000638(n-1)
+===insertcc: insert callcode, make seq4 format===
+The so-called '''seq4-format''' is introduced. All records become tab separated,
+with the standard fields
+* aseqno
+* callcode
+* offset1
+* parm1
+* parm2, parm3... parm8
+* name 
+An intermediate ''callcode'' (<code>lambdan</code>) and a dummy offset is inserted, 
+and the description is repeated in parm1 and parm4.
+ ->
+ A000619 lambdan 0       a(n) = A000617(n) - A000617(n-1)                        a(n) = A000617(n) - A000617(n-1)
+ A000637 lambdan 0       a(n) = A000638(n) - A000638(n-1)                        a(n) = A000638(n) - A000638(n-1)
+
+===movinits:  extract assignments to initial terms===
+Move them to <code>parm2</code>, or set a condition like "n>=2". 
+<code>parm2</code> will later be filled by <code>getinits</code>.
+ A076960 lambdan 0       a(n) = J003604(2*n) - J003604(n), for n >= 2                    a(n) = J003604(2*n) - J003604(n), for n >= 2
+ A292433 lambdan 0       a(0) = 0, a(1) = 1; a(n) = prime(a(n-1))*a(n-1) + a(n-2)                        a(0) = 0, a(1) = 1; a(n) = prime(a(n-1))*a(n-1) + a(n-2)
+ ->
+ A076960 lambdan 0       J003604(2*n) - J003604(n)       n>=2            a(n) = J003604(2*n) - J003604(n), for n >= 2
+ A292433 lambdan 0       prime(a(n-1))*a(n-1) + a(n-2)   "0,1"           a(0) = 0, a(1) = 1; a(n) = prime(a(n-1))*a(n-1) + a(n-2)
+
+
+===Shortcuts===
+The is a number of scripts with short names, for a convenient use from the keyboard:
+* e file call the editor
+* jol aseqno: type source file of a Java program generated in <code>joeis-lite</code>
+* ny: read the clipboard and apply <code>ndirect</code>
+* j seqno: type the jOEIS program for <code>seqno</code> (irrespective of any leading letter)
+* t seqno: print the sequences DATA and run a test of the jOEIS program thereafter
+* b seqno: print the head of the local b-file copy
+* r seqno: (re-)read the b-file and store it locally
+* ro: (re-)read all b-files for th sequences mentioned in <code>OEIS-mat/contrib/refresh.list.man</code>,
+* which is filled during the test with the sequences that have no local b-file yet. 
+* 
 <!--
-The following classes were originally written by Georg Fischer:
-* <code>irvine.test.BatchTest</code> - takes a list of A-numbers and tests the
-corresponding sequences against the b-files
-* <code>irvine.test.SequenceTest</code> - runs a single A-number
-* <code>irvine.oeis.ContinuedFractionOfSqrtSequence</code> - various sequences
-around the periodic continued fractions for sqrt(n): convergents, period
-lengths, their center elements etc.
-* <code>irvine.oeis.RunsBaseSequence</code> - sequences for properties of run
-lengths of digits of n in some base
--->
+spliteq: # split several assignments to a(n) into separate records
+	make -f makefile chain1 OPT= PROC=$@
+oeisfunc: # replace known OEIS functions by their A-numbers, and suppress O() and "..."
+	make -f makefile chain1 OPT= PROC=$@
+funcrest: # count the remaining function occurrences
+	cp -v chain.ocn $@.ocn
+	cut -f2 oeisfunc.ecn | sort | uniq -c | sort -rn > $@.ecn ; head -n32 $@.ecn 
+	make next PROC=$@
+longwords: # remove those with elaborate wording
+	grep -vP "\w{10}|(\w+ ){3}"                             chain.ocn > $@.ocn 
+	grep -P  "\w{10}|(\w+ ){3}"                             chain.ocn > $@.ecn 
+	make next PROC=$@
+shortend: # remove those with short expressions in n and \d
+	grep -vP "^A\d+\t\w+\t\d+\t[n0-9\+\-\*\/\^ \(\)]{1,}\t"   chain.ocn > $@.ocn 
+	grep  -P "^A\d+\t\w+\t\d+\t[n0-9\+\-\*\/\^ \(\)]{1,}\t"   chain.ocn > $@.ecn 
+	make next PROC=$@      
+oeisprep: # egalize OEIS formula conventions
+	make -f makefile chain1 OPT=-all PROC=$@
+remajx: # remove those with A|X-numbers and J-numbers if not Jxxx(n)
+	grep -v -P "[X]\d{6}|[A]\d{6}\(|J\d{6}\(([^n]|n[^\)])"  chain.ocn > $@.ocn 
+	grep    -P "[X]\d{6}|[A]\d{6}\(|J\d{6}\(([^n]|n[^\)])"  chain.ocn > $@.ecn
+	make next PROC=$@
+sortuniq: # sort by callcode, parm1, parm2, parm3, and uniq
+	sort chain.ocn | uniq | sort -k2,2 -k4,4 -k5,5 -k6,6 -k7,7 > $@.ocn 2> $@.ecn ; make next PROC=$@
+enstruct: # append a structure tree to $(PARM1)
+	make -f makefile chain1 OPT= PROC=$@
+destruct: # flatten the structure tree into jOEIS infix syntax
+	make -f makefile chain1 OPT= PROC=$@
+lsmtraf: # separate into lambdan, sintrif or multraf callcodes
+	make -i -f makefile chain1 OPT= PROC=$@
+remove: # remove superfluous records
+	grep -P "^A\d+\t" $(FISCHER)/aman/`date +%Y-%m-%d`.ack.man | cut -f1 >  $@.tmp
+	grep -P "^A\d+\t" $(FISCHER)/aman/`date +%Y-%m-%d`.nak.man | sed -e "s/\^//" | cut -f1 >> $@.tmp
+	grep -P "\tn *\-\> *ZV\(\w?\)\t"    chain.ocn              | cut -f1 >> $@.tmp
+	sort $@.tmp | uniq | sed -e "s/^/\^/"                                >  $@.grep.tmp
+	grep  -f $@.grep.tmp chain.ocn                                       >  $@.ecn || :
+	grep -vf $@.grep.tmp chain.ocn                                       >  $@.ocn || :
+	wc -l $@.*
+	make next PROC=$@
+getinits: # get initial terms
+	getinits chain.ocn > $@.ocn 2> $@.err ; make next PROC=$@
+lambdian: # patch CC=lambdin -> lambdan with inits in a condition of n
 
-Please write to [mailto:dr.georg.fischer@gmail.com] if you desire write access
-in [https://github.com/gfis/joeis-lite joeis-lite].
+-->

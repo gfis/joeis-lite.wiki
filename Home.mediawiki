@@ -18,6 +18,10 @@ are the main purposes of joeis-lite.
 * [[Pattern files for Java programs]]
 * [[Pattern files for Maple procedures]]
 
+joeis-lite uses other packages, among them:
+* [https://github.com/gfis/dbat Dbat] for database operations, and
+* [https://github.com/gfis/OEIS-mat OEIS-mat] for datasets derived from the OEIS data.
+* [https://github.com/oeis/oeisdata oeisdata] for the sequence descriptions in internal format, a- and b-files
 <!--
 The following classes were originally written by Georg Fischer:
 * <code>irvine.test.BatchTest</code> - takes a list of A-numbers and tests the
