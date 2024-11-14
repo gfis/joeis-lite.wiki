@@ -13,6 +13,7 @@ are the main purposes of joeis-lite.
 
 * [[Prerequisites and installation]]
 * [[General workflow]]
+* [[Extraction and transformation scripts]]
 * [[Database tables]]
 * [[Pattern files for Java programs]]
 * [[Pattern files for Maple procedures]]
