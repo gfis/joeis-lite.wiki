@@ -1,20 +1,16 @@
 We start with an extraction of relevant sequence descriptions grepped from
 <code>jcat25.txt</code>.
-
 There is a number of shell scripts in <code>OEIS-mat/scripts</code> that can be
 used for the transformation of the sequences' descriptions.
-
 The Unix shell scripts mostly rely on Perl programs. There is a makefile that 
 * generates corresponding *.cmd files for Windows,
 * adds all new scripts to the git repository,
+The scripts are listed here in the order of their usual usage (cf. <code>OEIS-mat/robot/mnakefile</code>)
 
 An extraction is usually started with a commmand like                             
  grep -P "^%[NF]" jcat25.txt | grep -P "some individual pattern" | cut -b4- | tee x.tmp
-This deletes leading the record type.
-
-The scripts are listed here in the order of their usual usage (cf. <code>OEIS-mat/robot/mnakefile</code>)
-
-===endirect: classify A-numbers ===
+The leading record type is deleted, all lines start with an A-number.
+===endirect: Classify A-numbers ===
 This script can be used to filter any file. 
 It replaces the letter "A" in any A-number with:
  A - not yet implemented in jOEIS
@@ -29,8 +25,10 @@ It replaces the letter "A" in any A-number with:
  T - triangle implementing DirectArray
  U - array    implementing DirectArray
  X - constant with decimal or other base expansion
-The corresponding codes are stored in <code>joeis-lite/internal/fischer/reflect/vector.txt</code>
-by targets in <code>reflect/makefile</code>.
+The corresponding letter codes are stored in a single line in 
+<code>joeis-lite/internal/fischer/reflect/vector.txt</code>
+by targets in <code>reflect/makefile</code>. The file has as many
+letters as there are OEIS sequences (currently below 400000).
 
 ===cutauth: Remove trailing author signature===
 The script tries to catch the trailing dot and the author's signatures,
@@ -40,34 +38,76 @@ but it may fail with non-standard signatures.
  ->
  A000619 a(n) = A000617(n) - A000617(n-1)
  A000637 a(n) = A000638(n) - A000638(n-1)
-===insertcc: insert callcode, make seq4 format===
-The so-called '''seq4-format''' is introduced. All records become tab separated,
-with the standard fields
+===insertcc: Insert callcode, make seq4 format===
+The records are transformed into the tabb-separated, so-called '''seq4-format''' with the standard fields:
 * aseqno
 * callcode
 * offset1
-* parm1
-* parm2, parm3... parm8
+* parm1, parm2, parm3... parm8
 * name 
-An intermediate ''callcode'' (<code>lambdan</code>) and a dummy offset is inserted, 
-and the description is repeated in parm1 and parm4.
+An intermediate ''callcode'' (<code>lambdan</code>) and a dummy offset1 of 0 are inserted, 
+and the description is duplicated from parm1 to parm4. The offset is properly updated during the code generation.
+ A000619 a(n) = A000617(n) - A000617(n-1)
+ A000637 a(n) = A000638(n) - A000638(n-1)
  ->
- A000619 lambdan 0       a(n) = A000617(n) - A000617(n-1)                        a(n) = A000617(n) - A000617(n-1)
- A000637 lambdan 0       a(n) = A000638(n) - A000638(n-1)                        a(n) = A000638(n) - A000638(n-1)
-
-===movinits:  extract assignments to initial terms===
-Move them to <code>parm2</code>, or set a condition like "n>=2". 
-<code>parm2</code> will later be filled by <code>getinits</code>.
- A076960 lambdan 0       a(n) = J003604(2*n) - J003604(n), for n >= 2                    a(n) = J003604(2*n) - J003604(n), for n >= 2
- A292433 lambdan 0       a(0) = 0, a(1) = 1; a(n) = prime(a(n-1))*a(n-1) + a(n-2)                        a(0) = 0, a(1) = 1; a(n) = prime(a(n-1))*a(n-1) + a(n-2)
+ A000619 lambdan 0    a(n) = A000617(n) - A000617(n-1)    a(n) = A000617(n) - A000617(n-1)
+ A000637 lambdan 0    a(n) = A000638(n) - A000638(n-1)    a(n) = A000638(n) - A000638(n-1)
+Many of the following scripts operate on the field <code>parm1</code> only
+===movinits: Extract initial terms, move them to <code>parm2</code>===
+If there is a condition like "for n &gt; 0", that is standardized to "&gt;=" and also set into <code>parm2</code>. 
+This field will later be filled by <code>getinits</code>.
+ A076960 lambdan 0    a(n) = J003604(2*n) - J003604(n), for n >= 2 
+ A292433 lambdan 0    a(0) = 0, a(1) = 1; a(n) = prime(a(n-1))*a(n-1) + a(n-2)
  ->
- A076960 lambdan 0       J003604(2*n) - J003604(n)       n>=2            a(n) = J003604(2*n) - J003604(n), for n >= 2
- A292433 lambdan 0       prime(a(n-1))*a(n-1) + a(n-2)   "0,1"           a(0) = 0, a(1) = 1; a(n) = prime(a(n-1))*a(n-1) + a(n-2)
-
-
+ A076960 lambdan 0    J003604(2*n) - J003604(n)       n>=2  
+ A292433 lambdan 0    prime(a(n-1))*a(n-1) + a(n-2)   "0,1" 
+===spliteq: Split equations===
+Sometimes there are several equivalent formulas given for one sequence, separated by "=" signs. 
+The sign also occurs in sums and products, and there the formula should not be splitted.
+This script writes one record for each formula:
+ A065247 lambdan 0   J057156(n)-A000609(n)^n=J057156(n)-A065246(n) 
+ ->
+ A065247 lambdan 0   J057156(n)-A000609(n)^n 
+ A065247 lambdan 0   J057156(n)-A065246(n)   
+===oeisfunc: Replace known OEIS functions by their F-numbers, suppress "O()" and "..."===
+There is a long list of functions that are replaced either by uppercase abbreviations
+for the generator, or by the F-number of a sequence that implements the function
+(with a corresponding method in <code>irvine.math.functions.Functions</code>):
+ abs             ABS
+ antisigma       D024816
+ ard             F003415
+ bell            F000110
+ bigomega        F001222
+ binom           BI
+ binomial        BI
+ cat             F000108
+ catalan         F000108
+ catalannumber   F000108
+ ....
+ A377803 lambdan 0   n! * Sum_{k=0..n}3^(n-k)* |Stirling1(n,k)|/(n-k+1)!
+ A377811 lambdan 0   n! * Sum_{k=0..n}(k+1)^(k-1)* binomial(n+2*k+2,n-k)/k!
+ ->
+ A377803 lambdan 0   n! * Sum_{k=0..n}3^(n-k)* |S1(n,k)|/(n-k+1)!
+ A377811 lambdan 0   n! * Sum_{k=0..n}(k+1)^(k-1)* BI(n+2*k+2,n-k)/k!
+===oeisprep: Egalize OEIS formula conventions===
+This script polishes the formulas and introduces various abbreviations for the generator:
+* removes spaces in <code>parm1</code>,
+* replaces "x!" for factorial by <code>FA(x)</code>, and "x!!" with <code>DF(x)</code>
+* replaces "x'" (with a single apostrophe by ARD(x) = arithmetic derivative of x
+* replaces "2^x" with <code>Z2(x)</code>
+* replaces "(-1)^x" with <code>Z_1(x)</code>
+* inserts omitted multiplication signs, for example "3n" -> "3*n"
+* normalizes the notation for sums and products
+ A000609 lambdan 0   Sum_{k=0..n}A000615(k)*BI(n,k)
+ A001184 lambdan 0   A121788(2n), n>0
+ A002080 lambdan 0   (1/2^n)*Sum_{k=1..n}A000609(k-1)*BI(n,k)
+ ->
+ A000609 lambdan 0   SU(0, n, k -> A000615(k)*BI(n,k))
+ A001184 lambdan 0   A121788(2*n),n>0
+ A002080 lambdan 0   (1/Z2(n))*SU(1, n, k -> A000609(k-1)*BI(n,k))
 ===Shortcuts===
-The is a number of scripts with short names, for a convenient use from the keyboard:
-* e file call the editor
+There is a number of scripts with short names, for a convenient use from the keyboard:
+* e file: call the editor
 * jol aseqno: type source file of a Java program generated in <code>joeis-lite</code>
 * ny: read the clipboard and apply <code>ndirect</code>
 * j seqno: type the jOEIS program for <code>seqno</code> (irrespective of any leading letter)
